@@ -4,8 +4,9 @@
 
 - Topic branch: `feature/lyrics-readability`.
 - Goal: evaluate a larger, more readable lyric presentation while preserving the already working Spotify / YouTube Music synchronization, track metadata, transport controls and existing Android Auto media compatibility.
+- Required use case: a passenger reading along while the car is moving, using the shared Android Auto screen.
 - Personal, noncommercial fork; retain upstream LICENSE and NOTICE.
-- Status: local Phase 1 baseline passed. Source and API investigation found no supported larger live-lyric playback surface. The parked static-text candidate needs host validation.
+- Status: local Phase 1 baseline passed. The standard media subtitle is the available in-motion surface. The API investigation found no supported app-controlled way to enlarge it on the shared display.
 
 ## Findings
 
@@ -14,15 +15,15 @@
 - The legacy host controls subtitle typography, wrapping and truncation. AALyrics publishes the current line as the display subtitle and any available translation as the display description. The compact and expanded views can render those same fields differently, depending on the host.
 - The [templated media guide](https://developer.android.com/training/cars/apps/media) requires a media session and retains the media browser or library service. `MediaPlaybackTemplate` requires Car App API 8. It adds a configurable header, and Car App Library 1.9 adds controls accent color and progress bar styling. The public API exposes no lyric slot or font sizing. `SectionedItemTemplate` organizes media browsing.
 - The [parked app guide](https://developer.android.com/training/cars/parked) lists eligible categories for custom parked activities. A lyrics companion does not fit those categories on Android Auto.
-- [LongMessageTemplate](https://developer.android.com/reference/androidx/car/app/model/LongMessageTemplate) provides wrapping text with a host-enforced parked-only body and host-controlled typography. The templated media guide does not establish support for a lyrics-details screen. A manually opened, static synthetic-text test remains conditional on media-host support. Treat successful rendering and restriction transitions as separate checks.
+- [LongMessageTemplate](https://developer.android.com/reference/androidx/car/app/model/LongMessageTemplate) provides wrapping text with a host-enforced parked-only body. It cannot satisfy the in-motion requirement.
+- The shared Android Auto display uses the host's driving restrictions for everyone viewing it. Android Automotive OS can apply different restrictions to a distinct passenger display. See the [Android Automotive OS overview](https://developer.android.com/training/cars/platforms/automotive-os).
 - The existing driving media surface must not be changed to an automatically scrolling lyrics page. A larger parked presentation must be explicitly supported by the host. Keep normal track identity intact.
 
 ## Remaining host validation
 
 1. Connect an Android Auto phone to the DHU and establish the baseline projection experience.
-2. On the target head unit, compare the compact and expanded Now Playing views while parked. Record line height, wrapping and truncation. Check the display or accessibility options offered by that head unit.
-3. If the Media host supports a parked-only details prototype, test it in DHU with manually opened, static synthetic text. Verify that the host hides it as restrictions become active and that compact media and synchronization remain available.
-4. Keep the legacy integration as the fallback. The existing phone lyrics view gives a larger supported display while parked or for a passenger.
+2. On the target head unit, compare the compact and expanded Now Playing views while parked. Record line height, wrapping and truncation. If the head unit offers display scaling or accessibility settings for projected apps, check whether they affect the subtitle.
+3. Check the same views in DHU with driving restrictions activated. On the vehicle, have the passenger check lyric continuity and readability once the car is moving. Compare behavior across track changes, pause/resume, seek, missing lyrics and reconnects.
 
 ## Acceptance / regression checks for a supported implementation
 
@@ -43,6 +44,7 @@
 - `./gradlew :app:assembleDebug test --stacktrace --console=plain` passed. Test XML recorded 738 tests across 18 task result directories, with zero failures, errors or skips. The baseline emitted compiler warnings and packaged three native libraries without stripping them.
 - APK: `app/build/outputs/apk/debug/app-debug.apk`. Verified with `apksigner` (v2). The package is `io.github.whoxamxl.aalyrics.debug`, label `AALyrics Debug`, version `0.1.0-dev+9ee0cd6`. SHA-256: `285942fe2741f20d068b326fae7c39c833da49c259a30c282399a31df7b515b0`.
 - Google DHU 2.0 installed and its native `arm64` executable reported its version and options. ADB started and detected zero devices. APK installation, DHU projection, motion transitions, live Spotify and YouTube Music behavior, and physical vehicle validation remain pending.
+- Follow-up checks for the passenger requirement passed. The existing demand-gate and phone lyrics-mapper suites reported 39 passing cases, and the automotive suite reported 20. The architecture checks also passed. These checks validate app logic. Rendering and legibility under driving restrictions require a host.
 
 ### Rebuild and install the baseline
 
