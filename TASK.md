@@ -19,6 +19,13 @@
 - The shared Android Auto display uses the host's driving restrictions for everyone viewing it. Android Automotive OS can apply different restrictions to a distinct passenger display. See the [Android Automotive OS overview](https://developer.android.com/training/cars/platforms/automotive-os).
 - The existing driving media surface must not be changed to an automatically scrolling lyrics page. A larger parked presentation must be explicitly supported by the host. Keep normal track identity intact.
 
+## Honda Elevate display checks
+
+- The target vehicle is a Honda Elevate with wireless and USB Android Auto. Honda's [connection guide](https://www.hondacarindia.com/technology/androidauto-steps) describes both transports. The documentation reviewed did not identify a Honda setting for Android Auto subtitle size.
+- [Android Auto accessibility](https://support.google.com/androidauto/answer/16344664) supports the phone's Bold text and, where available, Outline text settings. Compare the lyric on the same view before and after enabling one of them. These settings change weight or contrast.
+- Whole-interface display density is a candidate for a larger subtitle. [Carsifi](https://carsifi.com/) documents a DPI setting for its wired-to-wireless Android Auto adapter. Check compatibility with the Elevate's USB data port before purchasing. [AAWireless](https://www.aawireless.io/en/products) excludes cars with built-in wireless Android Auto in its current compatibility guidance.
+- With a compatible adapter, compare the default density with a modest increase on the same screen and track while parked. Compare actual letter height as well as wrapping and control visibility, then have the passenger check updates during normal driving. Google documents density control in the [Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu#configure-the-dhu) for an initial lab comparison. ADB detected zero phones during this follow-up, so neither effect has been tested.
+
 ## Remaining host validation
 
 1. Connect an Android Auto phone to the DHU and establish the baseline projection experience.
